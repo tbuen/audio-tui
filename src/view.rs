@@ -2,11 +2,11 @@ use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style, Stylize};
 use ratatui::symbols::{border, line};
-use ratatui::text::{Line, Span, Text};
+use ratatui::text::{Line, Text};
 use ratatui::widgets::{Block, LineGauge, List, Paragraph, Widget};
 use throbber_widgets_tui::Throbber;
 
-use crate::model::{Model, Pane, View};
+use crate::model::{Model, Pane, View, Volume};
 
 pub fn view(model: &mut Model, frame: &mut Frame) {
     let layout = Layout::vertical([Constraint::Min(1), Constraint::Percentage(100)]);
@@ -14,11 +14,12 @@ pub fn view(model: &mut Model, frame: &mut Frame) {
 
     // top
 
-    let title = Span::from(format!(
-        "{} {}",
-        env!("CARGO_PKG_NAME"),
-        env!("VERSION").bold(),
-    ));
+    let title = format!("{} {}", env!("CARGO_PKG_NAME"), env!("VERSION")).bold();
+
+    let volume = match model.volume() {
+        Volume::None => "--dB ".bold(),
+        Volume::ReadOnly(v) | Volume::ReadWrite(v) => format!("{v}dB ").bold(),
+    };
 
     let con_state = if model.connected() {
         "\u{f0132}".green()
@@ -29,14 +30,14 @@ pub fn view(model: &mut Model, frame: &mut Frame) {
     let layout = Layout::horizontal([
         Constraint::Min(1),
         Constraint::Percentage(100),
-        #[allow(clippy::cast_possible_truncation)]
-        Constraint::Min(title.width() as u16),
+        Constraint::Min(u16::try_from(volume.width()).unwrap()),
+        Constraint::Min(u16::try_from(title.width()).unwrap()),
         Constraint::Min(1),
     ])
     .horizontal_margin(1)
     .spacing(1);
 
-    let [throb_area, gauge_area, title_area, con_area] = layout.areas(top_area);
+    let [throb_area, gauge_area, volume_area, title_area, con_area] = layout.areas(top_area);
 
     if model.throbbing() {
         let throb = Throbber::default()
@@ -52,6 +53,7 @@ pub fn view(model: &mut Model, frame: &mut Frame) {
         frame.render_widget(gauge, gauge_area);
     }
 
+    frame.render_widget(volume, volume_area);
     frame.render_widget(title, title_area);
     frame.render_widget(con_state, con_area);
 

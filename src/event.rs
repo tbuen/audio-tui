@@ -35,6 +35,8 @@ fn handle_key(model: &Model, key_event: KeyEvent) -> Option<Message> {
     match model.active_pane() {
         Pane::Files => match key_event.code {
             KeyCode::Char('q') => Some(Message::Quit),
+            KeyCode::Char('+') => Some(Message::VolumeUp),
+            KeyCode::Char('-') => Some(Message::VolumeDown),
             KeyCode::Char('s') => Some(Message::SyncFiles),
             KeyCode::Char('S') => Some(Message::SyncTags),
             KeyCode::Tab => Some(Message::ShowTagsPane),
@@ -46,6 +48,8 @@ fn handle_key(model: &Model, key_event: KeyEvent) -> Option<Message> {
         },
         Pane::Tags => match key_event.code {
             KeyCode::Char('q') => Some(Message::Quit),
+            KeyCode::Char('+') => Some(Message::VolumeUp),
+            KeyCode::Char('-') => Some(Message::VolumeDown),
             KeyCode::Tab => Some(Message::ShowFilesPane),
             KeyCode::Char('j') | KeyCode::Down => Some(Message::TagNext),
             KeyCode::Char('k') | KeyCode::Up => Some(Message::TagPrev),
@@ -67,6 +71,8 @@ fn handle_backend(event: Event) -> Option<Message> {
         Event::TagSync(TagSync::Completed) => Some(Message::TagSyncCompleted),
         Event::TagSync(TagSync::Aborted) => Some(Message::TagSyncAborted),
         Event::TagSync(TagSync::Step(n, t)) => Some(Message::TagSyncStep(n, t)),
+        Event::SetVolume => Some(Message::VolumeSet),
+        Event::Volume(v) => Some(Message::Volume(v)),
         Event::Error(e) => Some(Message::Error(e.to_string())),
         _ => None,
     }
