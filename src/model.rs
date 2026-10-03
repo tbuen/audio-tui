@@ -118,7 +118,9 @@ impl Model {
         let current = self.backend.fileview_current().pop().unwrap_or_default();
         let content = match self.backend.fileview_content() {
             FileViewContent::Folders(folders) => folders,
-            FileViewContent::Files { tracks, .. } => tracks,
+            FileViewContent::Files { tracks, .. } => {
+                tracks.iter().map(|e| e.name.clone()).collect()
+            }
         };
         self.fileview = View::new(current, content, select);
     }
@@ -157,10 +159,8 @@ impl Model {
     pub fn tagview_refresh(&mut self, select: Option<String>) {
         let current = self.backend.tagview_current().pop().unwrap_or_default();
         let content = match self.backend.tagview_content() {
-            TagViewContent::Genres(v)
-            | TagViewContent::Artists(v)
-            | TagViewContent::Albums(v)
-            | TagViewContent::Titles(v) => v,
+            TagViewContent::Genres(v) | TagViewContent::Artists(v) | TagViewContent::Albums(v) => v,
+            TagViewContent::Tracks(v) => v.iter().map(|e| e.name.clone()).collect(),
         };
         self.tagview = View::new(current, content, select);
     }
@@ -185,6 +185,34 @@ impl Model {
                 .tagview_change(ChangeDirection::ToParent)
                 .unwrap();
             self.tagview_refresh(Some(self.tagview.current.clone()));
+        }
+    }
+
+    // play
+
+    pub fn play_file(&self) {
+        let files = match self.backend.fileview_content() {
+            FileViewContent::Folders(_) => Vec::new(),
+            FileViewContent::Files { tracks, .. } => {
+                tracks.iter().map(|e| e.file.clone()).collect()
+            }
+        };
+        if let Some(idx) = self.fileview.list_state.selected()
+            && idx < files.len()
+        {
+            self.backend.play_track(files.get(idx).unwrap().clone());
+        }
+    }
+
+    pub fn play_tag(&self) {
+        let files = match self.backend.tagview_content() {
+            TagViewContent::Tracks(tracks) => tracks.iter().map(|e| e.file.clone()).collect(),
+            _ => Vec::new(),
+        };
+        if let Some(idx) = self.tagview.list_state.selected()
+            && idx < files.len()
+        {
+            self.backend.play_track(files.get(idx).unwrap().clone());
         }
     }
 

@@ -9,6 +9,8 @@ pub enum Message {
     TagSyncCompleted,
     TagSyncAborted,
     TagSyncStep(usize, usize),
+    PlayFile,
+    PlayTag,
     VolumeUp,
     VolumeDown,
     VolumeSet,
@@ -48,6 +50,8 @@ pub fn update(model: &mut Model, msg: Message) {
         Message::TagSyncAborted => model.set_gauge(None),
         #[allow(clippy::cast_possible_truncation)]
         Message::TagSyncStep(n, t) => model.set_gauge(Some((n * 100 / t) as u16)),
+        Message::PlayFile => model.play_file(),
+        Message::PlayTag => model.play_tag(),
         Message::VolumeUp => model.volume_up(),
         Message::VolumeDown => model.volume_down(),
         Message::VolumeSet => model.volume_set_read_write(),

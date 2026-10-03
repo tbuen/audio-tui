@@ -34,12 +34,13 @@ pub fn handle_event(model: &Model) -> Message {
 fn handle_key(model: &Model, key_event: KeyEvent) -> Option<Message> {
     match model.active_pane() {
         Pane::Files => match key_event.code {
+            KeyCode::Tab => Some(Message::ShowTagsPane),
+            KeyCode::Enter => Some(Message::PlayFile),
             KeyCode::Char('q') => Some(Message::Quit),
             KeyCode::Char('+') => Some(Message::VolumeUp),
             KeyCode::Char('-') => Some(Message::VolumeDown),
             KeyCode::Char('s') => Some(Message::SyncFiles),
             KeyCode::Char('S') => Some(Message::SyncTags),
-            KeyCode::Tab => Some(Message::ShowTagsPane),
             KeyCode::Char('j') | KeyCode::Down => Some(Message::FileNext),
             KeyCode::Char('k') | KeyCode::Up => Some(Message::FilePrev),
             KeyCode::Char('l') | KeyCode::Right => Some(Message::FileEnter),
@@ -47,10 +48,11 @@ fn handle_key(model: &Model, key_event: KeyEvent) -> Option<Message> {
             _ => None,
         },
         Pane::Tags => match key_event.code {
+            KeyCode::Tab => Some(Message::ShowFilesPane),
+            KeyCode::Enter => Some(Message::PlayTag),
             KeyCode::Char('q') => Some(Message::Quit),
             KeyCode::Char('+') => Some(Message::VolumeUp),
             KeyCode::Char('-') => Some(Message::VolumeDown),
-            KeyCode::Tab => Some(Message::ShowFilesPane),
             KeyCode::Char('j') | KeyCode::Down => Some(Message::TagNext),
             KeyCode::Char('k') | KeyCode::Up => Some(Message::TagPrev),
             KeyCode::Char('l') | KeyCode::Right => Some(Message::TagEnter),
