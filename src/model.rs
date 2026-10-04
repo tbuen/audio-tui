@@ -216,6 +216,10 @@ impl Model {
         }
     }
 
+    pub fn stop_play(&self) {
+        self.backend.stop_play();
+    }
+
     // volume
 
     pub fn volume(&self) -> Volume {
@@ -233,7 +237,7 @@ impl Model {
         if let Volume::ReadWrite(vol) = self.volume
             && vol < 0
         {
-            self.backend.set_volume((vol + 1) / 10 * 10);
+            self.backend.set_volume((vol + 1) / 5 * 5);
             self.volume = Volume::ReadOnly(vol);
         }
     }
@@ -242,7 +246,7 @@ impl Model {
         if let Volume::ReadWrite(vol) = self.volume
             && vol > -127
         {
-            self.backend.set_volume((vol / 10 - 1) * 10);
+            self.backend.set_volume((vol / 5 - 1) * 5);
             self.volume = Volume::ReadOnly(vol);
         }
     }

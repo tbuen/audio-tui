@@ -36,6 +36,7 @@ fn handle_key(model: &Model, key_event: KeyEvent) -> Option<Message> {
         Pane::Files => match key_event.code {
             KeyCode::Tab => Some(Message::ShowTagsPane),
             KeyCode::Enter => Some(Message::PlayFile),
+            KeyCode::Esc => Some(Message::StopPlay),
             KeyCode::Char('q') => Some(Message::Quit),
             KeyCode::Char('+') => Some(Message::VolumeUp),
             KeyCode::Char('-') => Some(Message::VolumeDown),
@@ -50,6 +51,7 @@ fn handle_key(model: &Model, key_event: KeyEvent) -> Option<Message> {
         Pane::Tags => match key_event.code {
             KeyCode::Tab => Some(Message::ShowFilesPane),
             KeyCode::Enter => Some(Message::PlayTag),
+            KeyCode::Esc => Some(Message::StopPlay),
             KeyCode::Char('q') => Some(Message::Quit),
             KeyCode::Char('+') => Some(Message::VolumeUp),
             KeyCode::Char('-') => Some(Message::VolumeDown),
