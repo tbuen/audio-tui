@@ -1,7 +1,7 @@
 use std::time::Instant;
 use std::{sync::mpsc::Receiver, time::Duration};
 
-use backend::{Backend, ChangeDirection, Event, FileViewContent, TagViewContent};
+use backend::{AudioState, Backend, ChangeDirection, Event, FileViewContent, Tag, TagViewContent};
 use ratatui::layout::Rect;
 use ratatui::widgets::ListState;
 use ratatui_comfy_toaster::{
@@ -32,11 +32,18 @@ pub struct Model {
     fileview: View,
     tagview: View,
     volume: Volume,
+    playing: Option<Playing>,
     last_tick: Instant,
     throbbing: bool,
     throbber_state: ThrobberState,
     gauge: Option<u16>,
     toast_engine: ToastEngine<()>,
+}
+
+#[derive(Debug)]
+pub struct Playing {
+    pub state: AudioState,
+    pub tag: Option<Tag>,
 }
 
 #[derive(Debug, Default)]
@@ -59,6 +66,7 @@ impl Model {
             fileview: View::default(),
             tagview: View::default(),
             volume: Volume::None,
+            playing: None,
             last_tick: Instant::now(),
             throbbing: false,
             throbber_state: ThrobberState::default(),
@@ -91,6 +99,7 @@ impl Model {
         self.connected = val;
         if !self.connected {
             self.volume = Volume::None;
+            self.playing.take();
         }
     }
 
@@ -255,6 +264,22 @@ impl Model {
         if let Volume::ReadOnly(vol) = self.volume {
             self.volume = Volume::ReadWrite(vol);
         }
+    }
+
+    // playing
+
+    pub fn playing(&self) -> Option<&Playing> {
+        self.playing.as_ref()
+    }
+
+    pub fn set_audio_state(&mut self, state: AudioState) {
+        let tag = match &state {
+            AudioState::Stop => None,
+            AudioState::Pause { file, .. } | AudioState::Play { file, .. } => {
+                self.backend.tag(file)
+            }
+        };
+        self.playing = Some(Playing { state, tag });
     }
 
     // misc

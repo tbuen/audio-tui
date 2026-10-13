@@ -1,3 +1,5 @@
+use backend::AudioState;
+
 use crate::model::{Model, Pane};
 
 pub enum Message {
@@ -16,6 +18,7 @@ pub enum Message {
     VolumeDown,
     VolumeSet,
     Volume(i32),
+    AudioState(AudioState),
     ShowFilesPane,
     ShowTagsPane,
     SyncFiles,
@@ -58,6 +61,7 @@ pub fn update(model: &mut Model, msg: Message) {
         Message::VolumeDown => model.volume_down(),
         Message::VolumeSet => model.volume_set_read_write(),
         Message::Volume(v) => model.set_volume(v),
+        Message::AudioState(a) => model.set_audio_state(a),
         Message::ShowFilesPane => model.set_active_pane(Pane::Files),
         Message::ShowTagsPane => model.set_active_pane(Pane::Tags),
         Message::SyncFiles => model.sync_files(),

@@ -77,6 +77,7 @@ fn handle_backend(event: Event) -> Option<Message> {
         Event::TagSync(TagSync::Step(n, t)) => Some(Message::TagSyncStep(n, t)),
         Event::SetVolume => Some(Message::VolumeSet),
         Event::Volume(v) => Some(Message::Volume(v)),
+        Event::AudioState(a) => Some(Message::AudioState(a)),
         Event::Error(e) => Some(Message::Error(e.to_string())),
         _ => None,
     }
