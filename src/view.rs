@@ -1,6 +1,6 @@
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect};
-use ratatui::style::{Color, Modifier, Style, Stylize};
+use ratatui::style::{Color, Modifier, Style, Styled, Stylize};
 use ratatui::symbols::{border, line};
 use ratatui::text::{Line, Text};
 use ratatui::widgets::{Block, LineGauge, List, Paragraph, Widget};
@@ -155,9 +155,14 @@ fn render_playing(playing: Option<&Playing>, frame: &mut Frame, area: Rect) {
         let [_, playing_area, gauge_area] = layout.areas(area);
 
         match &p.state {
-            AudioState::Stop | AudioState::Pause { .. } => {}
-            AudioState::Play { file, pos } => {
+            AudioState::Stop => {}
+            x @ (AudioState::Play { file, pos } | AudioState::Pause { file, pos }) => {
                 let pos_str = format!("{}:{:02}", pos / 60, pos % 60);
+                let color = if matches!(x, AudioState::Pause { .. }) {
+                    Color::DarkGray
+                } else {
+                    Color::Black
+                };
                 let (playing, gauge, remaining) = if let Some(tag) = &p.tag {
                     let ratio = if tag.duration == 0 {
                         0.0
@@ -168,30 +173,32 @@ fn render_playing(playing: Option<&Playing>, frame: &mut Frame, area: Rect) {
                     let rem = format!(" -{}:{:02}", rem / 60, rem % 60);
                     (
                         Text::from(vec![
-                            Line::from(tag.title.as_str()),
-                            Line::from(format!("{} - {}", tag.artist, tag.album)),
+                            Line::from(tag.title.as_str()).set_style(color),
+                            Line::from(format!("{} - {}", tag.artist, tag.album)).set_style(color),
                         ]),
                         LineGauge::default()
                             .filled_symbol(line::THICK_HORIZONTAL)
+                            .set_style(color)
                             .ratio(ratio)
                             .label(pos_str),
-                        rem,
+                        rem.set_style(color),
                     )
                 } else {
                     (
-                        Text::from(Line::from(file.as_str())),
+                        Text::from(Line::from(file.as_str())).set_style(color),
                         LineGauge::default()
                             .filled_symbol(line::THICK_HORIZONTAL)
+                            .set_style(color)
                             .ratio(0.0)
                             .label(pos_str),
-                        String::new(),
+                        String::new().set_style(color),
                     )
                 };
                 let par = Paragraph::new(playing).centered();
                 frame.render_widget(par, playing_area);
                 let layout = Layout::horizontal([
                     Constraint::Percentage(100),
-                    Constraint::Min(u16::try_from(remaining.len()).unwrap()),
+                    Constraint::Min(u16::try_from(remaining.width()).unwrap()),
                 ]);
                 let [gauge_area_gauge, gauge_area_remaining] = layout.areas(gauge_area);
                 frame.render_widget(gauge, gauge_area_gauge);

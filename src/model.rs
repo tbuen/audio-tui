@@ -225,8 +225,12 @@ impl Model {
         }
     }
 
-    pub fn stop_play(&self) {
-        self.backend.stop_play();
+    pub fn stop(&self) {
+        self.backend.stop();
+    }
+
+    pub fn pause(&self) {
+        self.backend.pause();
     }
 
     // volume
