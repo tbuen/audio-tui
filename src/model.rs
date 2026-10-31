@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::time::Instant;
 use std::{sync::mpsc::Receiver, time::Duration};
 
@@ -9,6 +10,15 @@ use ratatui_comfy_toaster::{
     ToastProgressBarStyle, ToastType,
 };
 use throbber_widgets_tui::ThrobberState;
+
+#[cfg(not(debug_assertions))]
+use directories::ProjectDirs;
+
+#[cfg(debug_assertions)]
+use std::str::FromStr;
+
+#[cfg(debug_assertions)]
+use directories as _;
 
 #[derive(Debug, Copy, Clone)]
 pub enum Pane {
@@ -55,9 +65,10 @@ pub struct View {
 
 impl Model {
     pub fn new() -> Self {
-        let backend = Backend::new();
+        let cache_dir = Self::cache_dir();
+        let backend = Backend::new(cache_dir.as_deref());
         let receiver = backend.receiver().unwrap();
-        Model {
+        let mut model = Self {
             backend,
             receiver,
             exit: false,
@@ -76,7 +87,10 @@ impl Model {
                 .default_progress_bar(true)
                 .default_progress_bar_style(ToastProgressBarStyle::Minimal)
                 .build(),
-        }
+        };
+        model.fileview_refresh(None);
+        model.tagview_refresh(None);
+        model
     }
 
     pub fn receiver(&self) -> &Receiver<Event> {
@@ -330,6 +344,21 @@ impl Model {
 
     pub fn toast_engine(&mut self) -> &mut ToastEngine<()> {
         &mut self.toast_engine
+    }
+
+    #[cfg(not(debug_assertions))]
+    fn cache_dir() -> Option<PathBuf> {
+        if let Some(proj_dirs) = ProjectDirs::from("", "", env!("CARGO_PKG_NAME")) {
+            Some(proj_dirs.cache_dir().to_path_buf())
+        } else {
+            None
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[allow(clippy::unnecessary_wraps)]
+    fn cache_dir() -> Option<PathBuf> {
+        Some(PathBuf::from_str("cache").unwrap())
     }
 }
 
