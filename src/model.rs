@@ -26,13 +26,6 @@ pub enum Pane {
     Tags,
 }
 
-#[derive(Debug, Copy, Clone)]
-pub enum Volume {
-    None,
-    ReadOnly(i32),
-    ReadWrite(i32),
-}
-
 pub struct Model {
     backend: Backend,
     receiver: Receiver<Event>,
@@ -41,7 +34,7 @@ pub struct Model {
     active_pane: Pane,
     fileview: View,
     tagview: View,
-    volume: Volume,
+    volume: Option<i32>,
     playing: Option<Playing>,
     last_tick: Instant,
     throbbing: bool,
@@ -76,7 +69,7 @@ impl Model {
             active_pane: Pane::Files,
             fileview: View::default(),
             tagview: View::default(),
-            volume: Volume::None,
+            volume: None,
             playing: None,
             last_tick: Instant::now(),
             throbbing: false,
@@ -112,7 +105,7 @@ impl Model {
     pub fn set_connected(&mut self, val: bool) {
         self.connected = val;
         if !self.connected {
-            self.volume = Volume::None;
+            self.volume.take();
             self.playing.take();
         }
     }
@@ -249,39 +242,20 @@ impl Model {
 
     // volume
 
-    pub fn volume(&self) -> Volume {
+    pub fn volume(&self) -> Option<i32> {
         self.volume
     }
 
     pub fn set_volume(&mut self, val: i32) {
-        self.volume = match self.volume {
-            Volume::None | Volume::ReadWrite(_) => Volume::ReadWrite(val),
-            Volume::ReadOnly(_) => Volume::ReadOnly(val),
-        };
+        self.volume = Some(val);
     }
 
     pub fn volume_up(&mut self) {
-        if let Volume::ReadWrite(vol) = self.volume
-            && vol < 0
-        {
-            self.backend.set_volume((vol + 1) / 5 * 5);
-            self.volume = Volume::ReadOnly(vol);
-        }
+        self.backend.set_volume(5, 1);
     }
 
     pub fn volume_down(&mut self) {
-        if let Volume::ReadWrite(vol) = self.volume
-            && vol > -127
-        {
-            self.backend.set_volume((vol / 5 - 1) * 5);
-            self.volume = Volume::ReadOnly(vol);
-        }
-    }
-
-    pub fn volume_set_read_write(&mut self) {
-        if let Volume::ReadOnly(vol) = self.volume {
-            self.volume = Volume::ReadWrite(vol);
-        }
+        self.backend.set_volume(5, -1);
     }
 
     // playing

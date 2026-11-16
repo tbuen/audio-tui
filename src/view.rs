@@ -8,7 +8,7 @@ use throbber_widgets_tui::Throbber;
 
 use backend::AudioState;
 
-use crate::model::{Model, Pane, Playing, View, Volume};
+use crate::model::{Model, Pane, Playing, View};
 
 pub fn view(model: &mut Model, frame: &mut Frame) {
     let layout = Layout::vertical([Constraint::Min(1), Constraint::Percentage(100)]);
@@ -18,9 +18,10 @@ pub fn view(model: &mut Model, frame: &mut Frame) {
 
     let title = format!("{} {}", env!("CARGO_PKG_NAME"), env!("VERSION")).bold();
 
-    let volume = match model.volume() {
-        Volume::None => "--dB ".bold(),
-        Volume::ReadOnly(v) | Volume::ReadWrite(v) => format!("{v}dB ").bold(),
+    let volume = if let Some(v) = model.volume() {
+        format!("{v}dB ").bold()
+    } else {
+        "--dB ".bold()
     };
 
     let con_state = if model.connected() {
